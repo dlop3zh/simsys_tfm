@@ -1,0 +1,19 @@
+LAMBDA,MEDIDA,PRECISION@10,AZAR,MEJORA
+0.0,Híbrida estandarizada (propuesta),0.85,0.155,5.5
+0.0,Híbrida sin normalizar (producción),0.69,0.155,4.4
+0.0,Gower clásica,0.661,0.155,4.3
+0.0,Euclídea (estandarizada + one-hot),0.853,0.155,5.5
+0.0,Coseno solo numéricas,0.884,0.155,5.7
+0.0,Volumen (referencia),0.36,0.155,2.3
+0.5,Híbrida estandarizada (propuesta),0.669,0.155,4.3
+0.5,Híbrida sin normalizar (producción),0.434,0.155,2.8
+0.5,Gower clásica,0.428,0.155,2.8
+0.5,Euclídea (estandarizada + one-hot),0.672,0.155,4.3
+0.5,Coseno solo numéricas,0.688,0.155,4.4
+0.5,Volumen (referencia),0.259,0.155,1.7
+0.75,Híbrida estandarizada (propuesta),0.465,0.155,3.0
+0.75,Híbrida sin normalizar (producción),0.269,0.155,1.7
+0.75,Gower clásica,0.293,0.155,1.9
+0.75,Euclídea (estandarizada + one-hot),0.47,0.155,3.0
+0.75,Coseno solo numéricas,0.472,0.155,3.0
+0.75,Volumen (referencia),0.205,0.155,1.3

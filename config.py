@@ -78,3 +78,19 @@ FASE2 = {
     "version_grafo": "v1",
     "baselines": {"hdbscan_pca": 5, "hdbscan_min_cluster": 50, "kprototypes": True},
 }
+
+# ----------------------------------------------------------------------------
+# FASE 3: recomendador y campañas simuladas (protocolo fijado antes de ejecutar)
+# ----------------------------------------------------------------------------
+FASE3 = {
+    "proyecto": "CLIENTES",
+    "k": 15,                         # grafo elegido en la fase 2
+    "umbral_partida": 84,            # réplica del recomendador original
+    "replicas": 30,                  # pilotos distintos
+    "tam_piloto": 2000,              # clientes que reciben la campaña piloto
+    "tam_audiencia": 1000,           # tamaño de cada audiencia
+    "pct_control": 0.20,             # control dentro de cada audiencia, como en producción
+    "min_semillas_comunidad": 3,     # partida: comunidades con al menos 3 semillas
+    "prior": 50,                     # suavizado de la concentración de semillas por comunidad
+    "tamanos_curva": [250, 500, 1000, 2000, 3000],
+}

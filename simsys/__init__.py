@@ -6,4 +6,4 @@ from .storage import LocalStage
 from .graph_manager import GraphManager
 
 __all__ = ["DataPreprocessor", "AxisSimilarity", "GenericSimilaritySystem", "LocalStage", "GraphManager"]
-__version__ = "0.2.0-fase2"
+__version__ = "0.3.0-fase3"

@@ -30,8 +30,13 @@ simsys_local/
 ├── generar_datos.py        # crea data/clientes.xlsx y data/locales.xlsx (sintéticos)
 ├── main_fase1.py           # ejecuta la fase 1 de principio a fin
 ├── main_fase2.py           # ejecuta la fase 2 (grafo + comunidades)
+├── main_fase3.py           # ejecuta la fase 3 (recomendador + campañas simuladas)
 ├── experimentos/
-│   ├── comparar_medidas.py           # comparación de medidas de similitud y prueba de dificultad
+│   ├── comparar_medidas.py           # comparación de medidas de similitud (una muestra)
+│   ├── variabilidad_precision.py     # Precision@10 con 30 muestras y prueba de dificultad
+│   ├── solapamiento_perfiles.py      # descripción de perfiles, confusión de vecinos, bosque aleatorio
+│   ├── estabilidad_semillas.py       # estabilidad de las comunidades con 20 semillas
+│   ├── sensibilidad_grafo_medida.py  # grafo de vecinos con otras medidas
 │   └── conectividad_comunidades.py   # comunidades desconectadas: Louvain frente a Leiden
 ├── simsys/
 │   ├── data_preprocessor.py   # tipos de variable, nulos, escalado
@@ -41,7 +46,8 @@ simsys_local/
 │   ├── evaluation.py          # distribución, validación y top-k
 │   ├── graph_manager.py       # fase 2: construcción del grafo + caché (versión local del gestor de grafos original)
 │   ├── communities.py         # fase 2: barridos, selección, comparación y perfiles
-│   └── baselines.py           # fase 2: K-Means, K-Prototypes, HDBSCAN
+│   ├── baselines.py           # fase 2: K-Means, K-Prototypes, HDBSCAN
+│   └── recommender.py         # fase 3: recomendadores, probabilidades de respuesta y contraste
 ├── notebooks/
 │   ├── 01_generacion_y_exploracion_datos.ipynb   # generación + EDA de los datos sintéticos
 │   ├── 02_similitudes_y_validacion.ipynb         # fase 1 paso a paso, con gráficos
@@ -52,7 +58,8 @@ simsys_local/
     ├── processed/          # datos preprocesados (antes y después de escalar)
     ├── graphs/<PROY>/<metrica>/GRAPH_COMMUNITIES/<version>/   # grafo + comunidades (fase 2)
     ├── fase2/<PROY>_comunidades.parquet                      # comunidad de cada entidad
-    └── informes/fase1_<proyecto>.xlsx, fase2_<proyecto>.xlsx
+    ├── fase3/resumen.csv, replicas.csv, curva_tamano.csv      # resultados del recomendador
+    └── informes/fase1_<proyecto>.xlsx, fase2_<proyecto>.xlsx, fase3_clientes.xlsx
 ```
 
 ### Ejecución
@@ -203,18 +210,45 @@ Lectura:
 
 ---
 
+## Fase 3: recomendador de audiencias
+
+```bash
+python main_fase3.py      # 30 réplicas x 3 campañas x 4 métodos (~1 min)
+```
+
+Protocolo (fijado en `config.FASE3` antes de ejecutar):
+
+1. Clientes elegibles: contactables por email o SMS.
+2. Piloto de 2.000 elegibles al azar; los que responden forman la lista semilla.
+3. Cada método construye una audiencia de 1.000 clientes fuera del piloto; el 20 % queda como control.
+4. La respuesta se simula **solo con el perfil latente** (`simsys/recommender.py`, tabla `CAMPANAS`),
+   así que el recomendador no puede acertar por construcción.
+5. Contraste unilateral de dos proporciones frente a la audiencia aleatoria.
+
+Métodos: `aleatoria`, `partida` (réplica del original: umbral 84 + Louvain + semilla central),
+`vecinos` (similitud máxima a alguna semilla) y `comunidades` (propuesta: comunidades del grafo kNN 15
+con Leiden, ordenadas por concentración suavizada de semillas).
+
+---
+
 ## Reproducir los resultados de la memoria
 
 ```bash
 pip install -r requirements.txt
-python main_fase1.py --metricas hybrid      # similitudes de los dos proyectos (~1 min)
-python main_fase2.py                        # barrido del grafo, comunidades y comparación de métodos (~3 min)
-python experimentos/comparar_medidas.py     # Tabla 5 y Figuras 5 y 6 de la memoria
-python experimentos/conectividad_comunidades.py
+python main_fase1.py --metricas hybrid               # similitudes de los dos proyectos (~1 min)
+python main_fase2.py                                 # barrido del grafo, comunidades y métodos (~3 min)
+python main_fase3.py                                 # recomendador y campañas simuladas (~1 min)
+python experimentos/variabilidad_precision.py        # Tablas 11 y 12, Figuras 6 y 8 (~1 h)
+python experimentos/solapamiento_perfiles.py         # apartado 4.2 y Figura 7
+python experimentos/estabilidad_semillas.py          # Tabla 14
+python experimentos/sensibilidad_grafo_medida.py     # Tabla 16
+python experimentos/conectividad_comunidades.py      # apartado 5.2.4
 ```
 
 Los resultados se guardan en `output/` (informes Excel en `output/informes/` y tablas de los experimentos
-en `output/fase2/`). Todas las semillas son fijas, así que los números coinciden con los de la memoria.
+en `output/fase2/` y `output/fase3/`). Todas las semillas son fijas, así que los números coinciden con los de la memoria.
+Los informes y tablas de resultados que se citan en la memoria ya están incluidos en el repositorio;
+solo se excluyen los pares de similitud, los datos preprocesados y los grafos, que ocupan cientos de MB y se regeneran con los scripts.
 
 ---
 
@@ -223,6 +257,6 @@ en `output/fase2/`). Todas las semillas son fijas, así que los números coincid
 | Entrega | Fecha | Contenido |
 |---|---|---|
 | 1 | 5 de octubre | Datos sintéticos, preprocesado, similitudes por pares y primera validación |
-| **2 (esta)** | 9 de noviembre | Comparación de medidas, prueba de dificultad, grafo de similitud (umbral y k vecinos), comunidades con Louvain y Leiden, comparación con agrupamiento clásico y perfilado |
-| 3 | 7 de diciembre | Recomendador de audiencias y su evaluación, discusión y conclusiones |
+| 2 | 9 de noviembre | Comparación de medidas, prueba de dificultad, grafo de similitud (umbral y k vecinos), comunidades con Louvain y Leiden, comparación con agrupamiento clásico y perfilado |
+| **3 (esta)** | 7 de diciembre | Recomendador de audiencias y su evaluación, variabilidad de las métricas, discusión y conclusiones |
 | Predepósito / depósito | 3 y 10 de febrero | Correcciones y versión final |
